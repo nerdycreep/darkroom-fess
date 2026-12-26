@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>The Darkroom</title>
-<meta name="claude:search" content="An interactive confession page styled as a photo darkroom. Pull the light, hold to develop photos, flip them for notes, then read a letter.">
+<meta name="claude:search" content="A monthly anniversary page styled as a photo darkroom. Pull the light, hold to develop photos, flip them for notes, then read a letter.">
 <link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=La+Belle+Aurore&display=swap" rel="stylesheet">
 <style>
 *{margin:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -72,7 +72,6 @@ body::after{background:radial-gradient(ellipse 85% 70% at 50% 42%,#0000 35%,#000
 </head>
 <body>
 <main><div id="line"></div><div id="stage" aria-live="polite"></div></main>
-<div id="flash"></div>
 
 <!-- GANTI ISI DI SINI -->
 <script>
@@ -82,11 +81,12 @@ body::after{background:radial-gradient(ellipse 85% 70% at 50% 42%,#0000 35%,#000
    ======================== */
 const DATA = {
   "penerima": "Maha",
+  "bulanKe": 1,
   "pengirim": "@Gaanggers",
   "foto": [
     {
       "file": "foto1.jpg",
-      "catatan": "I still remember this day."
+      "catatan": "Another month, and I still remember this day."
     },
     {
       "file": "foto2.jpg",
@@ -99,28 +99,18 @@ const DATA = {
   ],
   "surat": {
     "sapaan": "Dear",
-    "isi": "Okay, so. I’ve typed this like six times and deleted it five.\n\nI like you. Not the “you’re a good friend” kind. The kind where my phone buzzes and I’m already hoping it’s you.\n\nI like how you tell a story and get lost halfway. I like that a boring day gets better the second you show up in it. And yeah, I’ve replayed some of our conversations way more than a normal person should.\n\nI’m not asking you to have it all figured out. If you just wanna smile at this and think about it, that’s okay. You won’t lose me over an honest answer.\n\nBut if some part of you has been wondering too… get coffee with me? A real one, just us, where I get to be nervous in person.",
-    "pertanyaan": "Want to be in it?"
-  },
-  "jawaban": {
-    "ya": {
-      "tombol": "Yes, take the photo",
-      "balasan": "Saved. This is my favorite one."
-    },
-    "nanti": {
-      "tombol": "Let me think",
-      "balasan": "Take your time. The light stays on."
-    }
+    "isi": "Happy mensive.\n\nAnother month of us, and I’m still hoping it’s you every time my phone buzzes.\n\nThank you for the stories you get lost in halfway, for making boring days better, and for staying, even on the days I’m not easy.\n\nI don’t need a big celebration. I just want more ordinary days with you, more photos we haven’t taken yet, and another letter next month.\n\nI’m really glad it’s you.",
+    "ulang": "Start again"
   },
   "teks": {
-    "pembuka": "Some things take time to develop.",
+    "pembuka": "Happy mensive. Some things take time to develop.",
     "tarikTali": "Pull the light",
     "cuciFoto": "Swirl your finger on the photo to develop.",
     "balikFoto": "Tap the photo to see the back.",
     "lanjut": "Tap the note to keep going.",
     "coretanCuci": "don’t lose this",
     "coretanJadi": "keep",
-    "lembarTerakhir": "This one hasn’t been taken yet."
+    "lembarTerakhir": "Next month’s photo, not taken yet."
   },
   "lagu": ""
 };
@@ -131,7 +121,7 @@ const stage = document.getElementById('stage');
 const el = (tag, cls, text) => { const e = document.createElement(tag); if(cls) e.className = cls; if(text) e.textContent = text; return e; };
 const btn = (text, fn, cls) => { const b = el('button', cls, text); b.onclick = fn; return b; };
 const show = (...nodes) => { nodes.forEach((n,i) => { n.classList.add('in'); n.style.animationDelay = i*.15+'s'; }); stage.replaceChildren(...nodes); };
-let D, ac, music;
+let D, ac, music, drone, fade;
 D = DATA;
 
 function beep(freq, len=.08, type='square', vol=.08){
@@ -155,7 +145,7 @@ const snap = () => { noise(.04, 3200, .3, 3); beep(220,.07,'triangle',.15); };
 const shutter = () => { snap(); setTimeout(snap, 110); setTimeout(() => noise(.35, 1500, .08), 180); };
 function hum(){
   const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 55; g.gain.value = .025; o.connect(g).connect(ac.destination); o.start();
-  
+  drone = o;
 }
 
 // gambar contoh kalau file foto belum ada
@@ -260,15 +250,19 @@ function print(i, src){
 
 function letter(){
   document.body.className = 'warm';
-  if(music){ let v = 0; const up = setInterval(() => { v += .05; music.volume = Math.min(v,.6); if(v >= .6) clearInterval(up); }, 150); }
+  if(music){ let v = 0; const up = fade = setInterval(() => { v += .05; music.volume = Math.min(v,.6); if(v >= .6) clearInterval(up); }, 150); }
   const paper = el('div','letter', `${D.surat.sapaan} ${D.penerima},\n\n${D.surat.isi}`); paper.append(el('p','sign',D.pengirim));
-  rustle(); show(paper, el('p','',D.surat.pertanyaan), btn(D.jawaban.ya.tombol, yes), btn(D.jawaban.nanti.tombol, () => show(paper, el('p','',D.jawaban.nanti.balasan), btn(D.jawaban.ya.tombol, yes, 'ghost')), 'ghost'));
+  rustle(); show(el('p','',`Month ${D.bulanKe}`), paper, btn(D.surat.ulang, repeat, 'ghost'));
+  stage.scrollTop = 0;
 }
 
-function yes(){
-  const f = document.getElementById('flash'); f.classList.add('go'); shutter(); navigator.vibrate?.([40,60,40]);
-  const pola = el('div','sheet back'); pola.append(el('span','',`${D.penerima} & ${D.pengirim}, ${new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}`));
-  show(pola, el('p','',D.jawaban.ya.balasan));
+function repeat(){
+  if(music){ clearInterval(fade); music.pause(); music = null; }
+  if(drone){ drone.stop(); drone = null; }
+  document.getElementById('line').replaceChildren();
+  document.body.className = '';
+  stage.scrollTop = 0;
+  start();
 }
 start();
 </script>
