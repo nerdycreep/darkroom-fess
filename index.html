@@ -81,7 +81,6 @@ body::after{background:radial-gradient(ellipse 85% 70% at 50% 42%,#0000 35%,#000
    ======================== */
 const DATA = {
   "penerima": "Maha",
-  "bulanKe": 1,
   "pengirim": "@Gaanggers",
   "foto": [
     {
@@ -252,7 +251,7 @@ function letter(){
   document.body.className = 'warm';
   if(music){ let v = 0; const up = fade = setInterval(() => { v += .05; music.volume = Math.min(v,.6); if(v >= .6) clearInterval(up); }, 150); }
   const paper = el('div','letter', `${D.surat.sapaan} ${D.penerima},\n\n${D.surat.isi}`); paper.append(el('p','sign',D.pengirim));
-  rustle(); show(el('p','',`Month ${D.bulanKe}`), paper, btn(D.surat.ulang, repeat, 'ghost'));
+  rustle(); show(paper, btn(D.surat.ulang, repeat, 'ghost'));
   stage.scrollTop = 0;
 }
 
