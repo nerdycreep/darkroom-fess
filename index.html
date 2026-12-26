@@ -76,24 +76,55 @@ body::after{background:radial-gradient(ellipse 85% 70% at 50% 42%,#0000 35%,#000
 
 <!-- GANTI ISI DI SINI -->
 <script>
+/* ===== EDIT DI SINI =====
+   foto: nama file harus sama persis, taruh satu folder dengan index.html
+   enter di dalam kalimat ditulis \n
+   ======================== */
 const DATA = {
   "penerima": "Maha",
   "pengirim": "@Gaanggers",
-  "pembuka": { "teks": "Some things take time to develop.", "tombol": "Pull the light" },
-  "instruksi": { "cuci": "Swirl your finger on the photo to develop.", "balik": "Tap the photo to see the back." },
   "foto": [
-    { "file": "foto1.jpg", "catatan": "I still remember this day." },
-    { "file": "foto2.jpg", "catatan": "You didn’t notice I was looking." },
-    { "file": "foto3.jpg", "catatan": "My favorite kind of ordinary." }
+    {
+      "file": "foto1.jpg",
+      "catatan": "I still remember this day."
+    },
+    {
+      "file": "foto2.jpg",
+      "catatan": "You didn’t notice I was looking."
+    },
+    {
+      "file": "foto3.jpg",
+      "catatan": "My favorite kind of ordinary."
+    }
   ],
-  "lembarTerakhir": "This one hasn’t been taken yet.",
-  "surat": { "isi": "Okay, so. I’ve typed this like six times and deleted it five.\n\nI like you. Not the “you’re a good friend” kind. The kind where my phone buzzes and I’m already hoping it’s you.\n\nI like how you tell a story and get lost halfway. I like that a boring day gets better the second you show up in it. And yeah, I’ve replayed some of our conversations way more than a normal person should.\n\nI’m not asking you to have it all figured out. If you just wanna smile at this and think about it, that’s okay. You won’t lose me over an honest answer.\n\nBut if some part of you has been wondering too… get coffee with me? A real one, just us, where I get to be nervous in person.", "pertanyaan": "Want to be in it?" },
+  "surat": {
+    "sapaan": "Dear",
+    "isi": "Okay, so. I’ve typed this like six times and deleted it five.\n\nI like you. Not the “you’re a good friend” kind. The kind where my phone buzzes and I’m already hoping it’s you.\n\nI like how you tell a story and get lost halfway. I like that a boring day gets better the second you show up in it. And yeah, I’ve replayed some of our conversations way more than a normal person should.\n\nI’m not asking you to have it all figured out. If you just wanna smile at this and think about it, that’s okay. You won’t lose me over an honest answer.\n\nBut if some part of you has been wondering too… get coffee with me? A real one, just us, where I get to be nervous in person.",
+    "pertanyaan": "Want to be in it?"
+  },
   "jawaban": {
-    "ya": { "tombol": "Yes, take the photo", "balasan": "Saved. This is my favorite one." },
-    "nanti": { "tombol": "Let me think", "balasan": "Take your time. The light stays on." }
+    "ya": {
+      "tombol": "Yes, take the photo",
+      "balasan": "Saved. This is my favorite one."
+    },
+    "nanti": {
+      "tombol": "Let me think",
+      "balasan": "Take your time. The light stays on."
+    }
+  },
+  "teks": {
+    "pembuka": "Some things take time to develop.",
+    "tarikTali": "Pull the light",
+    "cuciFoto": "Swirl your finger on the photo to develop.",
+    "balikFoto": "Tap the photo to see the back.",
+    "lanjut": "Tap the note to keep going.",
+    "coretanCuci": "don’t lose this",
+    "coretanJadi": "keep",
+    "lembarTerakhir": "This one hasn’t been taken yet."
   },
   "lagu": ""
 };
+/* ===== SELESAI EDIT ===== */
 </script>
 <script>
 const stage = document.getElementById('stage');
@@ -147,7 +178,7 @@ function sample(i){
   document.documentElement.style.setProperty('--paper', `url(${c.toDataURL()})`);
 })();
 function start(){
-  const c = el('canvas'); c.width = 440; c.height = 600; c.id = 'rope'; c.tabIndex = 0; c.setAttribute('role','button'); c.setAttribute('aria-label', D.pembuka.tombol);
+  const c = el('canvas'); c.width = 440; c.height = 600; c.id = 'rope'; c.tabIndex = 0; c.setAttribute('role','button'); c.setAttribute('aria-label', D.teks.tarikTali);
   const x = c.getContext('2d'), SEG = 24, pts = Array.from({length:14}, (_,i) => ({x:220+i*3, y:i*SEG, px:220, py:i*SEG}));
   let drag = false, mouse = {x:220,y:312}, pulled = 0, done = false;
   const pos = e => { const r = c.getBoundingClientRect(); return {x:(e.clientX-r.left)*440/r.width, y:(e.clientY-r.top)*600/r.height}; };
@@ -178,18 +209,18 @@ function start(){
     const g = x.createRadialGradient(end.x-8,end.y+14,2,end.x,end.y+24,30); g.addColorStop(0,'#fbe6bd'); g.addColorStop(1,'#6b4423');
     x.fillStyle = g; x.beginPath(); x.ellipse(end.x, end.y+24, 20, 28, 0, 0, 7); x.fill();
   })();
-  show(el('p','',D.pembuka.teks), c, el('p','',D.pembuka.tombol));
+  show(el('p','',D.teks.pembuka), c, el('p','',D.teks.tarikTali));
 }
 
 function develop(i){
   const last = i === D.foto.length;
   const sheet = el('div','sheet'), tray = el('div','tray'), bar = el('div','bar'), fill = el('i');
-  const content = last ? el('p','',D.lembarTerakhir) : el('img');
+  const content = last ? el('p','',D.teks.lembarTerakhir) : el('img');
   if(!last){ content.alt = 'Developing photo'; content.onerror = () => { content.onerror = null; content.src = sample(i); }; content.src = D.foto[i].file; }
   else content.style.opacity = 0;
-  sheet.append(content, el('div','liquid'), el('span','pen', last ? '??' : `no. ${i+1} / don’t lose this`)); tray.append(sheet); bar.append(fill);
+  sheet.append(content, el('div','liquid'), el('span','pen', last ? '??' : `no. ${i+1} / ${D.teks.coretanCuci}`)); tray.append(sheet); bar.append(fill);
   tray.tabIndex = 0;
-  show(el('p','',D.instruksi.cuci), tray, bar); rustle();
+  show(el('p','',D.teks.cuciFoto), tray, bar); rustle();
   let p = 0, held = false, prev = 0, drip = 0;
   const step = t => {
     if(!held || !tray.isConnected) return;
@@ -216,21 +247,21 @@ function develop(i){
 }
 
 function print(i, src){
-  const card = el('button','sheet'), img = el('img'); img.src = src; img.alt = 'Developed photo'; img.style.opacity = 1; card.append(img, el('span','pen', `no. ${i+1}, keep`));
+  const card = el('button','sheet'), img = el('img'); img.src = src; img.alt = 'Developed photo'; img.style.opacity = 1; card.append(img, el('span','pen', `no. ${i+1}, ${D.teks.coretanJadi}`));
   card.onclick = () => {
     rustle(); card.className = 'sheet back'; card.replaceChildren(el('span','',D.foto[i].catatan));
-    stage.querySelector('p').textContent = 'Tap the letter to keep going.';
+    stage.querySelector('p').textContent = D.teks.lanjut;
     card.onclick = () => { card.onclick = null;
       snap(); const thumb = el('div','peg'), shot = el('img'); shot.src = src; shot.alt = ''; thumb.append(shot); document.getElementById('line').append(thumb); develop(i+1);
     };
   };
-  show(el('p','',D.instruksi.balik), card);
+  show(el('p','',D.teks.balikFoto), card);
 }
 
 function letter(){
   document.body.className = 'warm';
   if(music){ let v = 0; const up = setInterval(() => { v += .05; music.volume = Math.min(v,.6); if(v >= .6) clearInterval(up); }, 150); }
-  const paper = el('div','letter', `Dear ${D.penerima},\n\n${D.surat.isi}`); paper.append(el('p','sign',D.pengirim));
+  const paper = el('div','letter', `${D.surat.sapaan} ${D.penerima},\n\n${D.surat.isi}`); paper.append(el('p','sign',D.pengirim));
   rustle(); show(paper, el('p','',D.surat.pertanyaan), btn(D.jawaban.ya.tombol, yes), btn(D.jawaban.nanti.tombol, () => show(paper, el('p','',D.jawaban.nanti.balasan), btn(D.jawaban.ya.tombol, yes, 'ghost')), 'ghost'));
 }
 
